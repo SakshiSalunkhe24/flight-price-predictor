@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Flight Price Predictor</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background: linear-gradient(135deg,#0f172a,#1d4ed8);
+            color:white;
+            display:flex;
+            justify-content:center;
+            padding:20px;
+        }
+
+        .container{
+            width:100%;
+            max-width:400px;
+            background:rgba(255,255,255,0.08);
+            padding:20px;
+            border-radius:15px;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        .form-group{
+            margin:12px 0;
+            display:flex;
+            flex-direction:column;
+        }
+
+        input,select{
+            padding:10px;
+            border:none;
+            border-radius:6px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:15px;
+            border:none;
+            border-radius:8px;
+            background:#38bdf8;
+            cursor:pointer;
+        }
+
+        #result{
+            margin-top:20px;
+            text-align:center;
+            font-size:20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>✈️ Flight Price Predictor</h2>
+
+    <div class="form-group">
+        <label>Airline</label>
+        <select id="airline">
+            <option>Indigo</option>
+            <option>Air India</option>
+            <option>Vistara</option>
+            <option>SpiceJet</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Source City</label>
+        <select id="source">
+            <option>Pune</option>
+            <option>Mumbai</option>
+            <option>Delhi</option>
+            <option>Bangalore</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Destination City</label>
+        <select id="destination">
+            <option>Delhi</option>
+            <option>Mumbai</option>
+            <option>Hyderabad</option>
+            <option>Chennai</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Departure Time</label>
+        <select id="departure">
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+            <option>Night</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Stops</label>
+        <select id="stops">
+            <option>0</option>
+            <option>1</option>
+            <option>2</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Duration (Hours)</label>
+        <input type="number" id="duration">
+    </div>
+
+    <div class="form-group">
+        <label>Days Left Before Journey</label>
+        <input type="number" id="daysleft">
+    </div>
+
+    <button onclick="predictPrice()">
+        Predict Price
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+function predictPrice(){
+
+    document.getElementById("result").innerText = "Predicting...";
+
+    let data = {
+
+        airline:
+            document.getElementById("airline").value,
+
+        source_city:
+            document.getElementById("source").value,
+
+        destination_city:
+            document.getElementById("destination").value,
+
+        departure_time:
+            document.getElementById("departure").value,
+
+        stops:
+            document.getElementById("stops").value,
+
+        duration:
+            document.getElementById("duration").value,
+
+        days_left:
+            document.getElementById("daysleft").value
+    };
+
+    fetch("/predict",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify(data)
+
+    })
+
+    .then(res => res.json())
+
+    .then(result => {
+
+        if(result.error){
+
+            document.getElementById("result").innerText =
+                "⚠️ " + result.error;
+
+            return;
+        }
+
+        let price =
+            Number(result.predicted_price)
+            .toLocaleString('en-IN');
+
+        document.getElementById("result").innerText =
+            "💰 ₹ " + price;
+    })
+
+    .catch(() => {
+
+        document.getElementById("result").innerText =
+            "❌ Server Error";
+    });
+
+}
+
+</script>
+
+</body>
+</html>
